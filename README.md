@@ -1,0 +1,370 @@
+# MCGH Patient Triage and Prioritisation IDSS
+
+Academic Streamlit application for Mogadishu Community General Hospital (MCGH).
+The project demonstrates simulated patient registration, triage assessment,
+transparent rule-based prioritisation, professional review, and CSV-based
+history. It is not a clinical system and must not be used for real patient-care
+decisions.
+
+## What the system does
+
+The application follows this workflow:
+
+```text
+Register patient
+    -> Select patient
+    -> Enter simulated observations
+    -> Evaluate and save assessment
+    -> View outcome and explanation
+    -> Register/select professional reviewer
+    -> Accept or override the suggestion
+    -> Save professional review
+    -> Dashboard and records update
+```
+
+The five pages are:
+
+1. **Dashboard** - registration totals, assessment totals, review status,
+   recent registrations, and priority distribution.
+2. **Patient Registration** - creates a simulated patient ID and saves the
+   registration.
+3. **Patient Assessment** - evaluates the selected patient using the supported
+   simulated triage criteria.
+4. **Patient Records** - searches, filters, displays history, and exports CSVs.
+5. **About the System** - explains the purpose, technique, capabilities, and
+   limitations.
+
+Professional registration is available inside the Professional Review section
+of the Patient Assessment page.
+
+## Safety and academic scope
+
+All records and identities are simulated. The application does not diagnose,
+prescribe treatment, validate professional licences, or replace clinical
+judgement. A qualified healthcare professional must retain decision-making
+authority in any real setting.
+
+## Project structure
+
+```text
+MCGH_Triage_IDSS/
+├── app.py                         # Streamlit entry point and page routing
+├── patient_assessment.py          # Assessment and professional-review UI
+├── inference_engine.py            # Deterministic assessment rules
+├── knowledge_base.py              # Versioned, source-linked rules
+├── storage.py                     # Defensive CSV loading and saving
+├── requirements.txt               # Pinned Python dependencies
+├── data/
+│   ├── patients.csv               # Simulated registrations
+│   ├── patients_backup.csv        # Original registration backup
+│   ├── assessments.csv             # Saved assessment history, created as needed
+│   ├── professional_reviews.csv   # Review history, created as needed
+│   └── professionals.csv          # Registered simulated reviewers, created as needed
+├── tests/                         # Automated tests
+├── docs/                          # Architecture and supporting documentation
+├── .streamlit/config.toml         # Light Streamlit theme
+├── .env.example                   # Environment-file template
+└── README.md                      # This guide
+```
+
+## Requirements
+
+- Windows PowerShell
+- Python 3.11 or newer recommended
+- Internet access for the first dependency installation
+
+The project already contains a `.venv` virtual environment and a pinned
+`requirements.txt`. Do not install every library manually. The normal command
+is:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+The main packages used by the application include:
+
+- `streamlit` - web application interface
+- `pandas` - table and CSV processing
+- `altair` - chart support used by Streamlit
+- `numpy`, `pyarrow`, and related packages - data and Streamlit support
+
+## First-time setup in PowerShell
+
+Open PowerShell and move to the project folder:
+
+```powershell
+cd C:\Users\HP\OneDrive\Desktop\MCGH_Triage_IDSS
+```
+
+### Option A: use the existing project virtual environment
+
+Check Python and Streamlit:
+
+```powershell
+.\.venv\Scripts\python.exe --version
+.\.venv\Scripts\streamlit.exe version
+```
+
+Install the pinned dependencies:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+This option does not require virtual-environment activation and is the most
+reliable option for this project.
+
+### Option B: create a new virtual environment
+
+Use this if `.venv` is missing or damaged:
+
+```powershell
+cd C:\Users\HP\OneDrive\Desktop\MCGH_Triage_IDSS
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Optional activation:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks activation, use the direct `.venv\Scripts\...` commands
+above. Alternatively, allow activation only for the current PowerShell
+process:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+The process-scoped setting disappears when that PowerShell window closes.
+
+## Creating the `.env` file
+
+The current application does not require passwords, API keys, or external
+services. Therefore, no real secret is needed to run it.
+
+To create the optional environment file in PowerShell:
+
+```powershell
+New-Item -Path .env -ItemType File -Force
+```
+
+To create it from the supplied template:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+The current `.env.example` is intentionally empty except for comments. Do not
+put passwords, API keys, or personal information in the file. The app currently
+does not read `.env`; adding a variable there will not change application
+behaviour unless the Python code is explicitly updated to use it.
+
+Never commit a real `.env` file to source control.
+
+## Run the application
+
+### Easiest method
+
+Double-click `run_app.bat`. It creates the virtual environment and installs
+the pinned libraries if needed, then starts the application.
+
+### Run with the standard Python command
+
+Activate the project virtual environment first:
+
+```powershell
+cd C:\Users\HP\OneDrive\Desktop\MCGH_Triage_IDSS
+.\.venv\Scripts\Activate.ps1
+python -m streamlit run app.py
+```
+
+If the environment is already activated, use:
+
+```powershell
+python -m streamlit run app.py
+```
+
+From the project folder:
+
+```powershell
+cd C:\Users\HP\OneDrive\Desktop\MCGH_Triage_IDSS
+.\.venv\Scripts\streamlit.exe run app.py
+```
+
+Streamlit normally opens a browser automatically. If it does not, open:
+
+```text
+http://localhost:8501
+```
+
+To run on another port:
+
+```powershell
+.\.venv\Scripts\streamlit.exe run app.py --server.port=8502
+```
+
+To run without opening a browser, useful for testing:
+
+```powershell
+.\.venv\Scripts\streamlit.exe run app.py --server.headless=true --server.port=8502
+```
+
+Stop the running app with `Ctrl+C` in the PowerShell window.
+
+## How to use the application
+
+### Register a patient
+
+1. Open **Patient Registration**.
+2. Enter age.
+3. Enter the presenting concern.
+4. Click **Register patient**.
+5. Record the generated patient ID.
+
+New patients initially show `Awaiting review` and `Not assessed`.
+
+### Evaluate a patient
+
+1. Open **Patient Assessment**.
+2. Select a simulated patient ID.
+3. Check the displayed age and presenting concern.
+4. Enter the observations.
+5. Choose `Yes`, `No`, or `Unknown / not assessed`.
+6. Enter heart rate if it has been measured.
+7. Click **Evaluate and save assessment**.
+
+`No` means the condition was checked and not observed. `Unknown / not
+assessed` means the information is unavailable; it is not treated as `No`.
+
+### Register and use a professional reviewer
+
+1. Open a saved assessment.
+2. Scroll to **Professional review**.
+3. Expand **Register a professional reviewer**.
+4. Enter full name, role, and department.
+5. Click **Register professional**.
+6. Select the registered professional.
+7. Choose **Accept system suggestion** or **Override suggestion**.
+8. Select an override priority only when overriding.
+9. Enter a review comment.
+10. Click **Save professional review**.
+
+After saving, the patient summary changes to `Reviewed`, the final priority is
+shown in Patient Records, and the Dashboard review counts update. The original
+assessment remains available for comparison and audit.
+
+## Supported simulated rules
+
+| Rule | Condition | Result |
+|---|---|---|
+| R01 | Unresponsive is marked Yes | Red criterion matched |
+| R02 | Stridor is marked Yes | Red criterion matched |
+| R03 | Heavy bleeding is marked Yes | Red criterion matched |
+| R04 | Heart rate is below 50 or above 150 BPM | Red criterion matched |
+
+The simulated red-criterion priority is:
+
+```text
+High acuity resuscitation area (simulation)
+```
+
+Other outcomes include `Professional review required` and `Insufficient
+information`.
+
+## Run tests and checks
+
+Compile the project files:
+
+```powershell
+.\.venv\Scripts\python.exe -m py_compile app.py patient_assessment.py inference_engine.py knowledge_base.py storage.py
+```
+
+Run the complete test suite:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+The current project test suite contains 16 tests covering rule evaluation,
+validation, assessment persistence, review history, CSV storage, and existing
+workflows.
+
+Check the installed versions:
+
+```powershell
+.\.venv\Scripts\python.exe --version
+.\.venv\Scripts\streamlit.exe version
+```
+
+## Common problems
+
+### `streamlit` is not recognised
+
+Use the project executable instead of the global command:
+
+```powershell
+.\.venv\Scripts\streamlit.exe run app.py
+```
+
+### A package is missing
+
+Reinstall the pinned requirements:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### The browser shows an old page or old error
+
+1. Stop Streamlit with `Ctrl+C`.
+2. Start it again from the project folder.
+3. Refresh the browser page.
+
+```powershell
+.\.venv\Scripts\streamlit.exe run app.py
+```
+
+### The port is already in use
+
+Run on another port:
+
+```powershell
+.\.venv\Scripts\streamlit.exe run app.py --server.port=8502
+```
+
+### A patient review is not visible
+
+Confirm that:
+
+1. The assessment was saved.
+2. A professional was registered.
+3. A professional was selected.
+4. A review comment was entered.
+5. **Save professional review** was clicked.
+
+Then refresh the Dashboard and Patient Records pages.
+
+## Storage and backup warning
+
+Patient registrations, assessments, professional reviews, and professionals
+are stored as local CSV files in `data/`. The application uses atomic writes
+for its active CSV files and does not intentionally modify
+`data/patients_backup.csv`.
+
+Before manually editing or deleting data files, make a copy of the entire
+`data` folder.
+
+## Development notes
+
+- Keep the light theme in `.streamlit/config.toml`.
+- Use native Streamlit widgets where possible.
+- Keep warning text readable with dark text on the pale amber surface.
+- Preserve the existing CSV field names.
+- Keep all assessment rules, thresholds, source references, and outcomes
+  unchanged unless the academic requirements explicitly change.
+- Add tests when changing workflow or persistence behaviour.
